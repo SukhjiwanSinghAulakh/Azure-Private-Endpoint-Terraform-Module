@@ -1,13 +1,11 @@
+# Create Private Endpoint
 resource "azurerm_private_endpoint" "pe" {
 
   for_each = var.private_endpoints
 
-  name = "${lower(var.environment)}-pe-${each.value.name}"
-
+  name                = "${lower(var.environment)}-pe-${each.value.name}"
+  location            = data.azurerm_resource_group.rg[each.key].location
   resource_group_name = data.azurerm_resource_group.rg[each.key].name
-
-  # Retrieve Location Dynamically
-  location = data.azurerm_resource_group.rg[each.key].location
 
   subnet_id = data.azurerm_subnet.subnet[each.key].id
 
@@ -21,7 +19,7 @@ resource "azurerm_private_endpoint" "pe" {
       : each.value.private_connection_resource_id
     )
 
-    is_manual_connection = false
+    is_manual_connection = each.value.is_manual_connection
 
     subresource_names = each.value.subresource_names
   }
